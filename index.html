@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¡Feliz Cumpleaños Elen!</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght=700&family=Poppins:wght=400;600;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <style>
+        :root {
+            --space-bg: linear-gradient(to bottom, #0b0b1e, #18183a);
+            --heart-color: #ff4d6d;
+            --pink-neon: #ff85a2;
+            --yellow-neon: #ffb703;
+            --celeste-neon: #00e5ff;
+            --celeste-claro: #e0f7fa;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #050510;
+            color: #fff;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+        /* ESCENARIO PRINCIPAL */
+        .escenario {
+            position: absolute;
+            width: 100vw;
+            height: 100vh;
+            background: var(--space-bg);
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+        /* CANVAS DE ESTRELLAS FIJAS PARA EL INICIO */
+        #canvas-estrellas-inicio {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            pointer-events: none;
+            transition: opacity 0.8s ease;
+        }
+        .cartoon-star {
+            position: absolute;
+            font-size: 2.8rem;
+            line-height: 1;
+            user-select: none;
+            filter: drop-shadow(0 0 10px rgba(255, 223, 0, 0.8));
+            animation: float 3s ease-in-out infinite alternate;
+            z-index: 3;
+            pointer-events: none;
+        }
+        .pink-heart-img {
+            position: absolute; width: 75px; height: 75px;
+            filter: drop-shadow(0 0 15px var(--pink-neon));
+            animation: float 3s ease-in-out infinite; z-index: 3;
+            pointer-events: none;
+        }
+        /* --- PANTALLA DE INICIO --- */
+        #intro-screen {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        .banner-top-container {
+            position: absolute;
+            top: 15%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+        .big-banner-top {
+            font-size: 4.5rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            color: #fff;
+            text-shadow: 0 0 20px var(--heart-color), 0 0 40px var(--pink-neon);
+            text-align: center;
+            animation: pulse 1.5s infinite alternate;
+        }
+        .lirio-img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 50%;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.6);
+            animation: float 3s ease-in-out infinite alternate;
+        }
+        .luna-top-left, .sol-bottom-right {
+            position: absolute;
+            font-size: 11rem;
+            line-height: 1;
+            user-select: none;
+            z-index: 11;
+        }
+        .luna-top-left {
+            left: 4%; top: 5%;
+            filter: drop-shadow(0 0 30px rgba(255, 255, 255, 0.5));
+            animation: float 4.5s ease-in-out infinite;
+        }
+        .sol-bottom-right {
+            right: 4%; bottom: 5%;
+            filter: drop-shadow(0 0 35px rgba(255, 183, 3, 0.6));
+            animation: float 5s ease-in-out infinite 1s;
+        }
+        .banner-bottom-wrapper {
+            position: absolute;
+            bottom: 12%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            width: 90%;
+        }
+        .big-banner-bottom {
+            font-family: 'Dancing Script', cursive;
+            font-size: 3.8rem;
+            color: #ffe5ec;
+            text-shadow: 0 0 20px var(--pink-neon);
+            text-align: center;
+            white-space: nowrap;
+        }
+        .main-heart-btn {
+            font-size: 10rem; cursor: pointer;
+            filter: drop-shadow(0 0 40px var(--heart-color));
+            animation: heartbeat 1.2s infinite;
+            transition: transform 0.3s ease;
+            user-select: none; z-index: 15;
+        }
+        .main-heart-btn:hover { transform: scale(1.15); }
+        .click-hint {
+            font-size: 1.1rem; text-transform: uppercase; letter-spacing: 3px;
+            color: #ffccd5; margin-top: 15px; text-shadow: 0 0 8px var(--heart-color);
+            z-index: 15;
+        }
+        /* --- PANTALLA DE CONTRASEÑA --- */
+        #password-screen {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: none;
+            opacity: 0;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
+            background: rgba(8, 8, 25, 0.95);
+            transition: opacity 0.8s ease;
+        }
+        .password-card {
+            background: rgba(22, 15, 45, 0.9);
+            border: 2px solid var(--pink-neon);
+            box-shadow: 0 0 30px rgba(255, 133, 162, 0.6);
+            border-radius: 25px;
+            padding: 40px 30px;
+            width: 90%;
+            max-width: 480px;
+            text-align: center;
+            backdrop-filter: blur(8px);
+            animation: simple-pulse 2s infinite alternate;
+        }
+        .password-card h2 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.2rem;
+            color: #fff;
+            margin-bottom: 25px;
+            text-shadow: 0 0 10px var(--pink-neon);
+            line-height: 1.3;
+        }
+        .password-input {
+            width: 100%;
+            padding: 14px 20px;
+            border-radius: 30px;
+            border: 2px solid var(--celeste-neon);
+            background: rgba(10, 10, 30, 0.8);
+            color: var(--pink-neon) !important;
+            caret-color: var(--pink-neon);
+            font-size: 1.1rem;
+            font-family: 'Poppins', sans-serif;
+            text-align: center;
+            outline: none;
+            margin-bottom: 20px;
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.2);
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        .password-input:focus {
+            border-color: var(--pink-neon);
+            box-shadow: 0 0 18px var(--pink-neon);
+        }
+        .submit-btn {
+            background: linear-gradient(45deg, var(--heart-color), var(--pink-neon));
+            color: #fff;
+            border: none;
+            padding: 12px 35px;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(255, 77, 109, 0.4);
+            transition: transform 0.2s, box-shadow 0.3s;
+        }
+        .submit-btn:hover {
+            transform: scale(1.06);
+            box-shadow: 0 0 25px var(--pink-neon);
+        }
+        .error-msg {
+            color: #ff4d6d;
+            font-size: 0.9rem;
+            margin-top: 12px;
+            font-weight: 600;
+            display: none;
+            text-shadow: 0 0 5px rgba(0,0,0,0.5);
+        }
+        /* --- PANTALLA 2: UNIVERSO INTERACTIVO 3D --- */
+        #universe-screen {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: none;
+            opacity: 0;
+            transition: opacity 1s ease;
+            z-index: 5;
+            touch-action: none;
+        }
+        #canvas-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 5;
+        }
+        .ui-overlay-3d {
+            position: absolute;
+            top: 4%;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 8;
+            pointer-events: none;
+            width: 100%;
+            text-align: center;
+        }
+        .age-banner {
+            font-family: 'Dancing Script', cursive;
+            font-size: 4rem;
+            color: var(--celeste-claro);
+            text-shadow: 0 0 10px #fff, 0 0 20px var(--celeste-neon), 0 0 40px var(--celeste-neon);
+            animation: simple-pulse 1.5s infinite alternate;
+            user-select: none;
+        }
+        /* --- CARTAS / PLANETAS --- */
+        .notebook-planet-3d {
+            position: absolute;
+            background: rgba(11, 11, 30, 0.9);
+            backdrop-filter: blur(6px);
+            padding: 8px 14px;
+            border-radius: 20px;
+            border: 2px solid var(--pink-neon);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 0 15px rgba(255, 133, 162, 0.4);
+            transition:  background  0.2s, box-shadow 0.2s, border-color 0.2s, opacity 0.3s;
+            user-select: none;
+            z-index: 7;
+            transform: translate(-50%, -50%);
+            white-space: nowrap;
+        }
+        .planet-sphere-icon {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            box-shadow: 0 0 10px currentColor;
+            display: inline-block;
+        }
+        .notebook-planet-3d:hover {
+            background: rgba(255, 77, 109, 0.4);
+            border-color: var(--celeste-neon);
+            box-shadow: 0 0 20px var(--celeste-neon);
+        }
+        /* --- LIBRETA ESTILO LIBRO REAL --- */
+        .notebook-book {
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%; max-width: 460px; height: 520px;
+            perspective: 2000px;
+            display: none; z-index: 100;
+        }
+        .book-cover {
+            position: absolute; width: 100%; height: 100%;
+            transform-origin: left center; transform-style: preserve-3d;
+            transition: transform 1.2s cubic-bezier(0.4, 0, 0.2, 1); z-index: 5;
+        }
+        .notebook-book.active .book-cover { transform: rotateY(-145deg); }
+        .cover-front {
+            position: absolute; width: 100%; height: 100%;
+            background: #bd1f3c; color: #fff; border-radius: 0 15px 15px 0;
+            box-shadow: 10px 10px 30px rgba(0,0,0,0.5); backface-visibility: hidden;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            padding: 30px; border-left: 12px solid #8a1125;
+        }
+        #cover-emoji { font-size: 5.5rem; margin-bottom: 25px; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3)); }
+        #cover-title { font-family: 'Dancing Script', cursive; font-size: 2.5rem; text-align: center; }
+        .cover-back {
+            position: absolute; width: 100%; height: 100%; background: #9d152c;
+            border-radius: 15px 0 0 15px; transform: rotateY(180deg); backface-visibility: hidden;
+        }
+        .book-page {
+            position: absolute; width: 100%; height: 100%; background: #fdf6e2;
+            color: #2b2d42; border-radius: 0 15px 15px 0; padding: 45px 35px;
+            box-shadow: 5px 5px 20px rgba(0,0,0,0.3);
+            background-image: linear-gradient(#e1d7be 1px, transparent 1px); background-size: 100% 30px;
+            z-index: 1; opacity: 0; transition: opacity 0.6s ease;
+        }
+        .notebook-book.active .book-page { opacity: 1; transition-delay: 0.7s; }
+        .notebook-content {
+            font-family: 'Dancing Script', cursive; font-size: 1.9rem; line-height: 30px;
+            padding-top: 10px; height: 100%; overflow-y: auto;
+        }
+        .notebook-content h2 { font-size: 2.6rem; color: #bd1f3c; margin-bottom: 20px; text-align: center; }
+        .close-btn { position: absolute; top: 15px; right: 20px; font-size: 1.5rem; cursor: pointer; color: #8d99ae; z-index: 10; }
+        .close-btn:hover { color: #bd1f3c; }
+        #overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 99; display: none; }
+        /* --- RESPONSIVO --- */
+        @media (max-width: 768px) {
+            .banner-top-container { top: 16%; gap: 10px; }
+            .big-banner-top { font-size: 2.4rem; }
+            .lirio-img { width: 50px; height: 50px; }
+            .big-banner-bottom { font-size: 1.6rem; }
+            .luna-top-left, .sol-bottom-right { font-size: 5.5rem; }
+            .main-heart-btn { font-size: 7rem; }
+            .age-banner { font-size: 2.8rem; }
+            .notebook-planet-3d { padding: 6px 10px; font-size: 0.8rem; }
+            .notebook-book { width: 85%; height: 440px; }
+            .notebook-content { font-size: 1.45rem; line-height: 26px; }
+            .box-shadow: 5px 5px 20px rgba(0,0,0,0.3);
+            #cover-title { font-size: 1.9rem; }
+            #cover-emoji { font-size: 4rem; }
+            .password-card h2 { font-size: 1.8rem; }
+        }
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            30% { transform: scale(1.08); }
+            60% { transform: scale(1.03); }
+            80% { transform: scale(1.12); }
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        @keyframes pulse {
+            0% { opacity: 0.6; transform: scale(0.96); }
+            100% { opacity: 1; transform: scale(1.04); }
+        }
+        @keyframes simple-pulse {
+            0% { transform: scale(0.97); }
+            100% { transform: scale(1.03); }
+        }
+    </style>
+</head>
+<body>
+    <audio id="bg-music" src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" loop></audio>
+    <div class="escenario">
+        <canvas id="canvas-estrellas-inicio"></canvas>
+    </div>
+    <div id="intro-screen">
+        <div class="banner-top-container">
+            <div class="big-banner-top">¡FELICIDADES!</div>
+            <img class="lirio-img" src="https://th.bing.com/th/id/R.cb70cbd746950c3b217394821139359d?rik=axxIXN0py57wCA&pid=ImgRaw&r=0" alt="Lirio">
+        </div>
+        
+        <div class="luna-top-left"> 🌕 </div>
+        <div class="sol-bottom-right"> ☀️ </div>
+        <div class="cartoon-star" style="top: 12%; right: 15%;"> ✨ </div>
+        <div class="cartoon-star" style="top: 40%; left: 5%;"> ✨ </div>
+        <div class="cartoon-star" style="bottom: 15%; left: 12%;"> ✨ </div>
+        <img class="pink-heart-img" style="top:38%; left:22%;" src="https://png.pngtree.com/png-clipart/20220622/original/pngtree-bright-pink-hearts-cartoon-illustration-png-image_8179112.png" alt="Corazón">
+        <img class="pink-heart-img" style="top:32%; right:24%;" src="https://png.pngtree.com/png-clipart/20220622/original/pngtree-bright-pink-hearts-cartoon-illustration-png-image_8179112.png" alt="Corazón">
+        <div class="main-heart-btn" onclick="solicitarContrasena()"> ❤️ </div>
+        <div class="click-hint">Toca el corazón</div>
+        <div class="banner-bottom-wrapper">
+            <div class="big-banner-bottom">Te quiero muchooooo Elennnnnn  🩷 </div>
+        </div>
+    </div>
+    <div id="password-screen">
+        <div class="password-card">
+            <h2>¿Adivina quién está cumpliendo años?  🩷🩷🩷 </h2>
+            <input type="text" id="password-input" class="password-input" placeholder="Escribe el nombre completo..."  onkeydown="if(event.key === 'Enter') validarClave()">
+            <button class="submit-btn" onclick="validarClave()">Verificar  ✨ </button>
+            <div id="error-message" class="error-msg">¡Ups! Ese no es el nombre, inténtalo de nuevo  💖 </div>
+        </div>
+    </div>
+    <div id="universe-screen">
+        <div class="ui-overlay-3d">
+            <div class="age-banner">¡Felices 17! 💖 </div>
+        </div>
+        <div id="canvas-container"></div>
+        <div id="labels-container" style="position:absolute; width:100%; height:100%; top:0; left:0; pointer-events:none;"></div>
+    </div>
+    <div id="overlay" onclick="closeNotebook()"></div>
+    <div id="notebook-modal" class="notebook-book">
+        <div class="book-cover">
+            <div class="cover-front">
+                <div id="cover-emoji"> 📓 </div>
+                <div id="cover-title">Bitácora</div>
+            </div>
+            <div class="cover-back"></div>
+        </div>
+        <div class="book-page">
+            <div class="close-btn" onclick="closeNotebook()"> ❌ </div>
+            <div class="notebook-content">
+                <h2 id="notebook-title">Título</h2>
+                <p id="notebook-text">Contenido...</p >
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- SISTEMA DE ESTRELLAS DE INICIO (CANVAS HTML5) ---
+        const canvasInicio = document.getElementById('canvas-estrellas-inicio');
+        const ctxInicio = canvasInicio.getContext('2d');
+        let estrellasInicioArray = [];
+        function ajustarCanvasInicio() {
+            canvasInicio.width = window.innerWidth;
+            canvasInicio.height = window.innerHeight;
+        }
+        function crearEstrellasInicio() {
+            estrellasInicioArray = [];
+            for (let i = 0; i < 200; i++) {
+                estrellasInicioArray.push({
+                    x: Math.random() * canvasInicio.width,
+                    y: Math.random() * canvasInicio.height,
+                    size: Math.random() * 1.5 + 0.5,
+                    fase: Math.random() * Math.PI,
+                    velocidadParpadeo: 0.02 + Math.random() * 0.05
+                });
+            }
+        }
+        function animarEstrellasInicio() {
+            ctxInicio.clearRect(0, 0, canvasInicio.width, canvasInicio.height);
+            estrellasInicioArray.forEach(est => {
+                est.fase += est.velocidadParpadeo;
+                const brillo = 0.25 + Math.abs(Math.sin(est.fase)) * 0.75;
+                ctxInicio.fillStyle = `rgba(255, 255, 255, ${brillo})`;
+                ctxInicio.beginPath();
+                ctxInicio.arc(est.x, est.y, est.size, 0, Math.PI * 2);
+                ctxInicio.fill();
+            });
+            if (canvasInicio.style.display !== 'none') {
+                requestAnimationFrame(animarEstrellasInicio);
+            }
+        }
+        window.addEventListener('load', () => {
+            ajustarCanvasInicio();
+            crearEstrellasInicio();
+            animarEstrellasInicio();
+        });
+
+        // --- CONTROLADORES DE TRANSICIÓN Y PANTALLAS ---
+        function solicitarContrasena() {
+            const intro = document.getElementById('intro-screen');
+            const pwdScreen = document.getElementById('password-screen');
+            intro.style.opacity = '0';
+            intro.style.transform = 'scale(0.8)';
+            setTimeout(() => {
+                intro.style.display = 'none';
+                pwdScreen.style.display = 'flex';
+                setTimeout(() => {
+                    pwdScreen.style.opacity = '1';
+                    document.getElementById('password-input').focus();
+                }, 50);
+            }, 800);
+        }
+        function validarClave() {
+            const inputVal = document.getElementById('password-input').value;
+            const errorMsg = document.getElementById('error-message');
+            const normalizar = (text) => {
+                return text.normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .toLowerCase()
+                .trim()
+                .replace(/\s+/g, ' ');
+            };
+            const claveCorrecta = normalizar("Elen Nicol Peñaloza Quintero");
+            const claveIngresada = normalizar(inputVal);
+            if (claveIngresada === claveCorrecta) {
+                errorMsg.style.display = 'none';
+                concederAccesoAlUniverso();
+            } else {
+                errorMsg.style.display = 'block';
+                const card = document.querySelector('.password-card');
+                card.style.animation = 'none';
+                setTimeout(() => {
+                    card.style.transform = 'translateX(0)';
+                    let pos = 0;
+                    const interval = setInterval(() => {
+                        pos = pos === 0 ? 8 : (pos > 0 ? -8 : 0);
+                        card.style.transform = `translateX(${pos}px)`;
+                        if (pos === 0) clearInterval(interval);
+                    }, 50);
+                }, 10);
+            }
+        }
+
+        function concederAccesoAlUniverso() {
+            const pwdScreen = document.getElementById('password-screen');
+            const universe = document.getElementById('universe-screen');
+            const music = document.getElementById('bg-music');
+            if(music) music.play().catch(e => console.log("Permiso de reproducción:", e));
+            pwdScreen.style.opacity = '0';
+            canvasInicio.style.opacity = '0';
+            setTimeout(() => {
+                pwdScreen.style.display = 'none';
+                canvasInicio.style.display = 'none';
+                universe.style.display = 'block';
+                setTimeout(() => {
+                    universe.style.opacity = '1';
+                    initThreeDBitacora();
+                }, 50);
+            }, 800);
+        }
+
+        // --- CONTENIDO DE LAS BITÁCORAS ---
+        const bitacorasData = {
+            1: { t: "Nuestra Amistad", e: "🌸", x: "Aquí va todo el texto detallado de la primera bitácora..." },
+            2: { t: "Momentos Juntos", e: "📸", x: "Aquí va todo el texto detallado de la segunda bitácora..." },
+            3: { t: "Mi Deseo Para Ti", e: "💫", x: "Aquí va todo el texto detallado de la tercera bitácora..." },
+            4: { t: "Carta Secreta", e: "💌", x: "Aquí va todo el texto detallado de la cuarta bitácora..." }
+        };
+
+        // --- MOTOR THREE.JS Y ELEMENTOS DEL UNIVERSO ---
+        let scene, camera, renderer, planetas3D = [], corazonesFlotantes = [];
+        function initThreeDBitacora() {
+            const container = document.getElementById('canvas-container');
+            if(!container) return;
+
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(60, container.clientWidth / container.clientHeight, 0.1, 1000);
+            camera.position.z = 18;
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            // Luces
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+            scene.add(ambientLight);
+            const directionalLight = new THREE.DirectionalLight(0xffe5ec, 0.8);
+            directionalLight.position.set(5, 10, 7);
+            scene.add(directionalLight);
+
+            // Generar 200 Estrellas en el espacio 3D
+            const starsGeo = new THREE.BufferGeometry();
+            const starsPos = new Float32Array(200 * 3);
+            for(let i=0; i<200*3; i++) {
+                starsPos[i] = (Math.random() - 0.5) * 50;
+            }
+            starsGeo.setAttribute('position', new THREE.BufferAttribute(starsPos, 3));
+            const starsMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.12, transparent: true });
+            const starPoints = new THREE.Points(starsGeo, starsMat);
+            scene.add(starPoints);
+
+            // --- CONSTRUCCIÓN DEL PASTEL DE CUMPLEAÑOS DE 3 PISOS (CENTRO) ---
+            const pastelGroup = new THREE.Group();
+
+            // 1. Plato base
+            const platoGeo = new THREE.CylinderGeometry(4.2, 4.5, 0.2, 32);
+            const platoMat = new THREE.MeshStandardMaterial({ color: 0xe0f7fa, roughness: 0.2, metalness: 0.1 });
+            const plato = new THREE.Mesh(platoGeo, platoMat);
+            plato.position.y = -3.5;
+            pastelGroup.add(plato);
+
+            // 2. Piso Inferior
+            const piso1Geo = new THREE.CylinderGeometry(3.2, 3.2, 1.6, 32);
+            const piso1Mat = new THREE.MeshStandardMaterial({ color: 0xff85a2, roughness: 0.4 }); // Rosa pastel
+            const piso1 = new THREE.Mesh(piso1Geo, piso1Mat);
+            piso1.position.y = -2.6;
+            pastelGroup.add(piso1);
+
+            // Crema del piso inferior
+            const crema1Geo = new THREE.CylinderGeometry(3.3, 3.3, 0.25, 32);
+            const crema1Mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 });
+            const crema1 = new THREE.Mesh(crema1Geo, crema1Mat);
+            crema1.position.y = -1.8;
+            pastelGroup.add(crema1);
+
+            // 3. Piso Medio
+            const piso2Geo = new THREE.CylinderGeometry(2.3, 2.3, 1.4, 32);
+            const piso2Mat = new THREE.MeshStandardMaterial({ color: 0xfbc4b6, roughness: 0.4 }); // Melocotón suave
+            const piso2 = new THREE.Mesh(piso2Geo, piso2Mat);
+            piso2.position.y = -1.1;
+            pastelGroup.add(piso2);
+
+            // Crema del piso medio
+            const crema2Geo = new THREE.CylinderGeometry(2.4, 2.4, 0.22, 32);
+            const crema2Mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 });
+            const crema2 = new THREE.Mesh(crema2Geo, crema2Mat);
+            crema2.position.y = -0.4;
+            pastelGroup.add(crema2);
+
+            // 4. Piso Superior
+            const piso3Geo = new THREE.CylinderGeometry(1.4, 1.4, 1.2, 32);
+            const piso3Mat = new THREE.MeshStandardMaterial({ color: 0xffb703, roughness: 0.4 }); // Amarillo suave elegante
+            const piso3 = new THREE.Mesh(piso3Geo, piso3Mat);
+            piso3.position.y = 0.3;
+            pastelGroup.add(piso3);
+
+            // Crema del piso superior
+            const crema3Geo = new THREE.CylinderGeometry(1.5, 1.5, 0.2, 32);
+            const crema3Mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 });
+            const crema3 = new THREE.Mesh(crema3Geo, crema3Mat);
+            crema3.position.y = 0.9;
+            pastelGroup.add(crema3);
+
+            // 5. Velitas encendidas en el piso superior
+            const posicionesVelas = [
+                {x: 0, z: 0}, {x: 0.5, z: 0.5}, {x: -0.5, z: -0.5}, {x: -0.5, z: 0.5}, {x: 0.5, z: -0.5}
+            ];
+            posicionesVelas.forEach(pos => {
+                const velaGroup = new THREE.Group();
+                // Cuerpo de la vela
+                const velaGeo = new THREE.CylinderGeometry(0.06, 0.06, 0.6, 16);
+                const velaMat = new THREE.MeshStandardMaterial({ color: 0x00e5ff, emissive: 0x005566 });
+                const velaMesh = new THREE.Mesh(velaGeo, velaMat);
+                velaMesh.position.y = 1.2;
+                velaGroup.add(velaMesh);
+
+                // Llama de la vela (fuego artificial interactivo visualmente)
+                const llamaGeo = new THREE.ConeGeometry(0.08, 0.22, 16);
+                const llamaMat = new THREE.MeshBasicMaterial({ color: 0xffd700 });
+                const llamaMesh = new THREE.Mesh(llamaGeo, llamaMat);
+                llamaMesh.position.y = 1.6;
+                velaGroup.add(llamaMesh);
+
+                velaGroup.position.set(pos.x, 0, pos.z);
+                pastelGroup.add(velaGroup);
+            });
+
+            // 6. Chispas de colores esparcidas (Sistema de partículas sobre el pastel)
+            const chispasGeo = new THREE.BufferGeometry();
+            const countChispas = 90;
+            const chispasPos = new Float32Array(countChispas * 3);
+            const chispasColores = [];
+            const listaColores = [0xff4d6d, 0xff85a2, 0xffb703, 0x00e5ff, 0xffffff];
+
+            for(let i=0; i<countChispas; i++) {
+                // Decidir en qué piso cae la chispa de forma aleatoria
+                let r = Math.random();
+                let radio, altura;
+                if(r < 0.4) { radio = 3.25; altura = -2.6 + (Math.random() * 1.5); }
+                else if(r < 0.7) { radio = 2.35; altura = -1.1 + (Math.random() * 1.3); }
+                else { radio = 1.45; altura = 0.3 + (Math.random() * 1.1); }
+
+                let angulo = Math.random() * Math.PI * 2;
+                chispasPos[i*3] = Math.cos(angulo) * radio;
+                chispasPos[i*3+1] = altura;
+                chispasPos[i*3+2] = Math.sin(angulo) * radio;
+
+                let c = new THREE.Color(listaColores[Math.floor(Math.random() * listaColores.length)]);
+                chispasColores.push(c.r, c.g, c.b);
+            }
+            chispasGeo.setAttribute('position', new THREE.BufferAttribute(chispasPos, 3));
+            chispasGeo.setAttribute('color', new THREE.Float32BufferAttribute(chispasColores, 3));
+            const chispasMat = new THREE.PointsMaterial({ size: 0.15, vertexColors: true, transparent: false });
+            const chispasPoints = new THREE.Points(chispasGeo, chispasMat);
+            pastelGroup.add(chispasPoints);
+
+            scene.add(pastelGroup);
+
+            // --- PLANETAS / BITÁCORAS ORBITANTES ---
+            const coloresPlanetas = [0xff4d6d, 0xff85a2, 0xffb703, 0x00e5ff];
+            const radiosOrbita = [6.5, 9.0, 11.5, 14.0];
+
+            for (let i = 0; i < 4; i++) {
+                const idNum = i + 1;
+                const pData = bitacorasData[idNum];
+
+                // Crear mesh invisible en Three para rastrear la posición matemática en la órbita
+                const geo = new THREE.SphereGeometry(0.1, 8, 8);
+                const mat = new THREE.MeshBasicMaterial({ visible: false });
+                const meshIdx = new THREE.Mesh(geo, mat);
+                scene.add(meshIdx);
+
+                // Crear el elemento HTML real en el DOM de la interfaz overlay
+                const div = document.createElement('div');
+                div.className = 'notebook-planet-3d';
+                div.id = `planeta-${idNum}`;
+                div.innerHTML = `<span class="planet-sphere-icon" style="color:${new THREE.Color(coloresPlanetas[i]).getStyle()}; background:currentColor;"></span> ${pData.e} Bitácora ${idNum}`;
+                div.onclick = () => openNotebook(idNum);
+                document.getElementById('labels-container').appendChild(div);
+
+                planetas3D.push({
+                    mesh: meshIdx,
+                    element: div,
+                    radio: radiosOrbita[i],
+                    velocidad: 0.006 - (i * 0.0012),
+                    angulo: (i * (Math.PI / 2)) + Math.random()
+                });
+            }
+
+            // --- CORAZONES VOLADORES DE FONDO EXTRA ---
+            const corazonShape = new THREE.Shape();
+            corazonShape.moveTo(0, 0);
+            corazonShape.bezierCurveTo(0, 0.5, 0.5, 1, 1, 1);
+            corazonShape.bezierCurveTo(1.8, 1, 2, 0.3, 2, 0);
+            corazonShape.bezierCurveTo(2, -0.8, 1.2, -1.6, 0, -2.5);
+            corazonShape.bezierCurveTo(-1.2, -1.6, -2, -0.8, -2, 0);
+            corazonShape.bezierCurveTo(-2, 0.3, -1.8, 1, -1, 1);
+            corazonShape.bezierCurveTo(-0.5, 1, 0, 0.5, 0, 0);
+
+            const extSettings = { depth: 0.1, bevelEnabled: true, bevelSegments: 3, steps: 1, bevelSize: 0.08, bevelThickness: 0.08 };
+            const corazonGeo = new THREE.ExtrudeGeometry(corazonShape, extSettings);
+            corazonGeo.center();
+
+            for(let i=0; i<15; i++){
+                const corazonMat = new THREE.MeshStandardMaterial({
+                    color: coloresPlanetas[Math.floor(Math.random()*coloresPlanetas.length)],
+                    roughness: 0.3,
+                    metalness: 0.1
+                });
+                const meshC = new THREE.Mesh(corazonGeo, corazonMat);
+                meshC.scale.set(0.18, 0.18, 0.18);
+                meshC.position.set((Math.random()-0.5)*30, (Math.random()-0.5)*20, (Math.random()-0.5)*15 - 5);
+                scene.add(meshC);
+                corazonesFlotantes.push(meshC);
+            }
+
+            window.addEventListener('resize', onWindowResize);
+            animateUniverse();
+        }
+
+        function updateLabels() {
+            if(!scene || !camera) return;
+            planetas3D.forEach(p => {
+                p.angulo += p.velocidad;
+                // Movimiento elíptico elegante alrededor del pastel céntrico
+                p.mesh.position.x = Math.cos(p.angulo) * p.radio;
+                p.mesh.position.z = Math.sin(p.angulo) * (p.radio * 0.75);
+                p.mesh.position.y = Math.sin(p.angulo * 2) * 0.8;
+
+                const wp = new THREE.Vector3();
+                p.mesh.getWorldPosition(wp);
+                wp.project(camera);
+
+                // Comprobación si el elemento queda detrás de la cámara
+                if(wp.z > 1) {
+                    p.element.style.opacity = '0';
+                    return;
+                }
+
+                const cx = window.innerWidth / 2;
+                const cy = window.innerHeight / 2;
+                const leftPos = (wp.x * cx) + cx;
+                const topPos = -(wp.y * cy) + cy;
+
+                p.element.style.left = `${leftPos}px`;
+                p.element.style.top = `${topPos}px`;
+                p.element.style.opacity = '1';
+
+                // Efecto de escala responsiva por profundidad 3D de la bitácora
+                const dist = camera.position.distanceTo(p.mesh.position);
+                const scaleFact = Math.max(0.6, Math.min(1.1, 15 / dist));
+                p.element.style.transform = `translate(-50%, -50%) scale(${scaleFact})`;
+            });
+        }
+
+        function animateUniverse() {
+            if(!renderer || !scene || !camera) return;
+            requestAnimationFrame(animateUniverse);
+
+            // Rotar suavemente el sistema completo de las velas y el pastel central
+            const pastelMeshGroup = scene.children.find(c => c instanceof THREE.Group && c.children.length > 5);
+            if(pastelMeshGroup) {
+                pastelMeshGroup.rotation.y += 0.004;
+            }
+
+            // Animación de los corazones flotantes de fondo
+            corazonesFlotantes.forEach(corazon => {
+                corazon.rotation.y += 0.01;
+                corazon.rotation.x += 0.005;
+                corazon.position.y -= 0.02;
+                if(corazon.position.y < -12) corazon.position.y = 10;
+            });
+
+            renderer.render(scene, camera);
+            updateLabels();
+        }
+
+        function onWindowResize() {
+            const container = document.getElementById('canvas-container');
+            if(!container || !camera || !renderer) return;
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        }
+
+        // --- CONTROLADORES DE MODALES (LIBRO REAL DIGITAL) ---
+        function openNotebook(key) {
+            const modal = document.getElementById('notebook-modal');
+            const overlay = document.getElementById('overlay');
+            const data = bitacorasData[key];
+            if(!modal || !data || !overlay) return;
+
+            document.getElementById('notebook-title').innerText = data.t;
+            document.getElementById('notebook-text').innerText = data.x;
+            document.getElementById('cover-emoji').innerText = data.e;
+            document.getElementById('cover-title').innerText = `Bitácora ${key}`;
+
+            overlay.style.display = 'block';
+            modal.style.display = 'block';
+
+            // Retraso milimétrico para activar animación de apertura 3D de la tapa
+            setTimeout(() => {
+                modal.classList.add('active');
+            }, 50);
+        }
+
+        function closeNotebook() {
+            const modal = document.getElementById('notebook-modal');
+            const overlay = document.getElementById('overlay');
+            if(!modal || !overlay) return;
+
+            modal.classList.remove('active');
+            setTimeout(() => {
+                modal.style.display = 'none';
+                overlay.style.display = 'none';
+            }, 1200); // Espera a que termine la transición de la hoja cerrándose
+        }
+    </script>
+</body>
+</html>
